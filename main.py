@@ -10,6 +10,16 @@ def ambil_user(username):
     except requests.RequestException:
         return None
 
+def ambil_repo(username):
+    url = f"https://api.github.com/users/{username}/repos"
+    try:
+        respons = requests.get(url, timeout=10)
+        if respons.status_code == 200:
+            return respons.json()
+        return None
+    except requests.RequestException:
+        return None
+
 def tampilkan_profil(data):
     print("\n=== Profil GitHub ===")
     print(f"Username       : {data.get('login')}")
@@ -27,3 +37,11 @@ if __name__ == "__main__":
         print(f"Error: User '{username}' tidak ditemukan atau gagal terhubung ke API.")
     else:
         tampilkan_profil(profil)
+        repos = ambil_repo(username)
+        print("\n=== 5 Repository Pertama ===")
+        if repos:
+            for i, repo in enumerate(repos[:5], start=1):
+                bahasa = repo.get("language") or "Tidak terdeteksi"
+                print(f"{i}. {repo.get('name')} ({bahasa})")
+        else:
+            print("Tidak ada repository publik yang ditemukan.")
